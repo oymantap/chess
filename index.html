@@ -85,7 +85,7 @@ function insufficient(s){let ps=[];for(let i=0;i<128;i++)if(on(i)&&s.b[i]!=="."&
 function status(){let s=hist[hist.length-1],ms=legal(s),check=checked(s),rep=hist.filter(x=>poskey(x)===poskey(s)).length;if(!ms.length)return check?`Skakmat — ${s.t===1?"Hitam":"Putih"} menang.`:"Remis — stalemate.";if(insufficient(s))return "Remis — materi tidak cukup.";if(s.half>=150||rep>=5)return "Remis — "+(s.half>=150?"aturan 75 langkah.":"pengulangan lima kali.");return (s.t===1?"Giliran Putih":"Giliran Hitam")+(check?" · SKAK":"");}
 let hist=[parseFen(startFen)],records=[],selected=-1,flipped=false,sound=true,busy=false,pending=null,claimed=false,suppressClick=false;
 const $=id=>document.getElementById(id),board=$("board");
-const moveAudio=new Audio("move.mp3");moveAudio.preload="auto";
+const moveAudio=new Audio("move.wav");moveAudio.preload="auto";
 function tone(freq=520,dur=.08){if(!sound)return;try{moveAudio.currentTime=0;let play=moveAudio.play();if(play&&play.catch)play.catch(()=>fallbackTone(freq,dur));}catch(e){fallbackTone(freq,dur);}}
 function fallbackTone(freq,dur){try{let C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type="sine";g.gain.setValueAtTime(.07,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);o.onended=()=>ctx.close();}catch(e){}}
 function current(){return hist[hist.length-1]}
