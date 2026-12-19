@@ -739,47 +739,26 @@
   const $ = id => document.getElementById(id), board = $("board");
 
   /* =========================
-     Sistem Audio (folder ./chess/)
+     Sistem Audio (di root ./ — tanpa beep generate)
      ========================= */
-  const soundBase = "./chess/";
   const audioBank = {
-    move: new Audio(soundBase + "move.mp3"),
-    capture: new Audio(soundBase + "capture.mp3"),
-    promotion: new Audio(soundBase + "promotion.mp3"),
-    check: new Audio(soundBase + "check.mp3"),
-    checkmate: new Audio(soundBase + "checkmate.mp3"),
-    brilliant: new Audio(soundBase + "chess-brilliant.mp3")
+    move: new Audio("move.mp3"),
+    capture: new Audio("capture.mp3"),
+    promotion: new Audio("promotion.mp3"),
+    check: new Audio("check.mp3"),
+    checkmate: new Audio("checkmate.mp3"),
+    brilliant: new Audio("chess-brilliant.mp3")
   };
   Object.values(audioBank).forEach(a => { a.preload = "auto"; });
-
-  function fallbackTone(freq = 520, dur = 0.08) {
-    try {
-      let C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return;
-      let ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = freq;
-      o.type = "sine";
-      g.gain.setValueAtTime(0.07, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start();
-      o.stop(ctx.currentTime + dur);
-      o.onended = () => ctx.close();
-    } catch (_) {}
-  }
 
   function playSoundKey(soundKey) {
     if (!sound) return;
     const el = audioBank[soundKey];
-    const fallbackFreq = soundKey === "checkmate" ? 260 : soundKey === "check" ? 660 : soundKey === "promotion" ? 780 : soundKey === "capture" ? 300 : 520;
-    if (!el) return fallbackTone(fallbackFreq, 0.09);
-    try {
-      el.currentTime = 0;
-      const p = el.play();
-      if (p && p.catch) p.catch(() => fallbackTone(fallbackFreq, 0.08));
-    } catch (_) {
-      fallbackTone(fallbackFreq, 0.08);
+    if (!el) return;
+    el.currentTime = 0;
+    const p = el.play();
+    if (p && p.catch) {
+      p.catch(err => console.warn("Gagal memutar audio:", soundKey + ".mp3", err));
     }
   }
 
